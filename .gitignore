@@ -1,4 +1,6 @@
- saved_variables.cfg
- adxl_results/belts/*.csv
- adxl_results/vibrations/*.tar.gz
+saved_variables.cfg
+adxl_results/belts/*.csv
+adxl_results/vibrations/*.tar.gz
+adxl_results/history.csv
 *.bkp
+__pycache__/
