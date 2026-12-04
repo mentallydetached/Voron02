@@ -22,7 +22,7 @@ Requires the following to be installed (Path to install from KIAUH specified):
 | Crowsnest | KIAUH: 1 -> 10 |
 | G-Code Shell Command | KIAUH: 4 -> 8 |
 | julianschill/klipper-led_effect | https://github.com/julianschill/klipper-led_effect |
-| numpy (only for the optional loose-screw check) | `sudo apt install python3-numpy` |
+| numpy in Klipper's own virtualenv (only for the optional input shaper retune, same requirement as `SHAPER_CALIBRATE`) | `~/klippy-env/bin/pip install -v numpy` |
 
 ## One-click printing from a phone
 
@@ -39,21 +39,26 @@ M104 S0
 M140 S0
 PRINT_START BED=[first_layer_bed_temperature] EXTRUDER={first_layer_temperature[initial_extruder]+extruder_temperature_offset[initial_extruder]} MATERIAL={filament_type}
 ```
-OrcaSlicer (the two temperature placeholders are from its documentation):
+OrcaSlicer (the temperature placeholders are from its documentation):
 ```
 M104 S0
 M140 S0
 PRINT_START BED=[bed_temperature_initial_layer_single] EXTRUDER=[nozzle_temperature_initial_layer]
 ```
-Leave `MATERIAL=` out of the Orca line unless you have checked that your slicer fills it in; without it,
-`PRINT_START` infers the material from the temperatures. Add `MATERIAL=<your slicer's filament type placeholder>`
-for exact results.
+To pass the filament type as well, Orca's documentation says `filament_type` is a per-filament list that needs an index,
+so append `MATERIAL={filament_type[initial_extruder]}` to that line. I have not run that line in a real slicer. If the
+slicer complains about it, delete the `MATERIAL=` part: without it `PRINT_START` infers the material from the temperatures.
+The material only reaches the printer if the filament profile in the slicer has the right filament type set (a "Generic PETG" profile
+has to say PETG). If the type is wrong or empty, `PRINT_START` falls back to the temperatures and says so in the console.
 
 End G-code: `PRINT_END`
 
 Where to put it:
 - **SimplyPrint**: the machine start G-code in your printer profile, or its reusable start G-code macros.
-  The SimplyPrint cloud slicer runs in a phone browser. Use its Variables menu for the exact placeholder names.
+  Its cloud slicer runs in a phone browser and, according to its help pages, runs real PrusaSlicer, OrcaSlicer and
+  BambuStudio engines. Its start/end macros accept slicer placeholders from your profile, and the Variables menu in
+  the macro editor lists the names. The pages I could read do not say whether the filament type is one of them, so
+  look for it in that menu. If it is missing, leave `MATERIAL=` out and the temperature guess does the job.
 - **Printables EasyPrint**: it can send jobs to Klipper (Moonraker) printers, but press coverage describes it as
   experimental and limited to printers on your local network, and I could not find how it picks a profile for a
   non-Prusa machine. For printing from anywhere, use SimplyPrint.
@@ -85,28 +90,49 @@ Run the pressure advance calibration once per new material and write the result 
 Known limits of guessing the material from temperatures: TPU looks like PLA, and polycarbonate or nylon look like ABS.
 If you print those, send `MATERIAL=` from the slicer and add a profile.
 
-## Loose-screw warning (optional)
-A Voron's screws work loose. `RESONANCE_CHECK` runs two quick accelerometer sweeps (about 40 s per axis) and compares them with a
-baseline recorded while the machine was tight. It warns in the console when the main resonance moves, gets louder, or a
-new one appears. It only warns. It deliberately does not retune the input shaper, because retuning a loose machine would
-hide the problem instead of fixing it. Your tuned shaper values in `config/software/input_shaper.cfg` stay as they are.
+## Input shaper retune on every print, with a loose-screw warning (optional)
+A Voron's screws work loose, and every bit of slack moves the resonance a little. With an accelerometer fitted,
+`PRINT_START` can run two quick `SHAPER_CALIBRATE` sweeps (about 40 s per axis, done while the bed heats) and print with the
+freshly tuned input shaper. The drift is hidden from the print, but not from you:
+
+- Every sweep is also compared with a **baseline** recorded while the machine was tight. The baseline never changes by
+  itself, no matter how many prints run. It changes only when you press **RESONANCE_BASELINE** in the Mainsail macro
+  list (after tightening the screws, or after a deliberate change such as new toolhead parts or a belt swap). The previous
+  baseline is kept as `baseline.prev.json`.
+- If the shaper frequency moved more than `variable_resonance_warn_shift_pct` (default 8%) since the baseline, you get
+  a red message in the console and an `M117` notice. The script adds more detail in the console: peak moved, louder,
+  or a new resonance. Those extra lines are console only.
+- Safety net: a retune more than `variable_resonance_retune_window_pct` (default 20%) away from the baseline shaper
+  is treated as a bad measurement and the baseline shaper is used for that print.
+- Your tuned values in `config/software/input_shaper.cfg` are the reference until the first baseline exists, and stay the
+  shaper whenever Klipper has just restarted.
 
 To turn it on:
 1. Wire up the accelerometer and uncomment `[include config/hardware/adxl.cfg]` in `printer.cfg`. It is off by default
-   because enabling it without the hardware attached stops Klipper from starting.
-2. Tighten everything, then run `RESONANCE_BASELINE` once. Run it again after any deliberate change (new toolhead parts, belt swap).
-3. Run `RESONANCE_CHECK` whenever you like, or set `variable_resonance_check_every_n_prints` in `config/variables.cfg`
-   (1 = every print). The sweep runs while the bed heats up, so it costs little extra time.
+   because enabling it without the hardware attached stops Klipper from starting. Make sure numpy is installed in
+   Klipper's virtualenv (see the table above), as for any `SHAPER_CALIBRATE`.
+2. Tighten everything, then press **RESONANCE_BASELINE** once. Press it again whenever you have tightened or changed something.
+3. That is all. `variable_resonance_check_every_n_prints` in `config/variables.cfg` is already 1 (every print) and does
+   nothing while no accelerometer is configured. `RESONANCE_CHECK` runs the same thing by hand when the printer is idle.
+   Set `variable_resonance_apply_retune: False` to only measure and warn.
 
-If the accelerometer is ever unplugged, set that variable back to 0 or `PRINT_START` will stop with an error.
-Tolerances are in `config/variables.cfg`. The defaults (3 Hz shift, +50% amplitude) were tested on simulated data only,
-so expect to adjust them after a few real runs. Results are kept in `adxl_results/baseline.json` and `adxl_results/history.csv`.
+Things to know:
+- If the accelerometer is ever unplugged, set the every-N variable to 0, otherwise `PRINT_START` stops with an error.
+- `SHAPER_CALIBRATE` always leaves the new values "pending SAVE_CONFIG". Nothing is written to your files unless you run
+  `SAVE_CONFIG` yourself. Because the shaper values live in an included file, Klipper then refuses any `SAVE_CONFIG`
+  with "conflicts with included value" until it is restarted. If that happens, run `RESTART` and repeat the save.
+  A restart also puts the shaper back to the values in `input_shaper.cfg`.
+- The reference shaper (baseline) is stored in `~/printer_data/saved_variables.cfg`, and the spectrum baseline in
+  `~/printer_data/config/adxl_results/baseline.json`. Results of every run are appended to `adxl_results/history.csv`.
+- The analysis script needs only Python 3. The thresholds above and in `config/variables.cfg` were tested on simulated
+  data only, so expect to adjust them after a few real runs.
 
 ## Camera
-`spyglass.conf` streams the Pi camera on port 8080 (`/?action=stream`, `/?action=snapshot`). Add it once in the
-Mainsail or Fluidd webcam settings. Moonraker's SimplyPrint module tries to detect a webcam automatically, and
-`webcam_name` in `[simplyprint]` selects one explicitly. It is not wired into `moonraker.conf` because the web UI keeps
-its own webcam list and I could not confirm the config-file webcam syntax in the Moonraker docs.
+The Pi camera is already set up and nothing in these configs depends on how it is streamed. `spyglass.conf` holds the
+stream settings (port 8080, `/?action=stream` and `/?action=snapshot`). The service that runs them (Spyglass, directly or
+through Crowsnest) is installed on the Pi, not in this repo. Moonraker's SimplyPrint module tries to detect the webcam from the web UI's webcam list; if it picks
+the wrong one, set `webcam_name` in `[simplyprint]`. The webcam is not defined in `moonraker.conf` because the web UI keeps
+its own list.
 
 ## Optional hardware
 - **Bed probe**: with a probe and `[bed_mesh]` configured, `PRINT_START` automatically runs
