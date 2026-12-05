@@ -73,7 +73,7 @@ for you. `moonraker.conf` already has the `[simplyprint]` and `[update_manager m
 | - | - |
 | MATERIAL known (or an alias such as PET, PLA+, PETG-CF) | that profile from `config/materials.cfg` |
 | MATERIAL missing or unknown, temperatures sent | material guessed from the bed temperature (or nozzle temperature if no bed temperature), with a red warning in the console |
-| nothing at all | PLA settings and a red warning. It never defaults to ABS temperatures |
+| nothing at all | your default material (PETG, set by `variable_default_material` in `config/materials.cfg`) and a red warning |
 
 The slicer's temperatures always win over the table. The table only supplies pressure advance, retraction,
 soak, chamber wait, filter speed and a per-material Z offset, plus temperatures when the slicer sent none.
@@ -83,8 +83,10 @@ material wants one, then sets the Z offset (absolute, so it cannot build up betw
 and does the prime line. The older `BED_TEMP` / `EXTRUDER_TEMP` names and `START_PRINT` / `END_PRINT` still work.
 
 ### 3. Adding or tuning a material
-Edit one line in `config/materials.cfg`. Nothing else changes. PLA and ABS are your tuned values, PETG uses your old
-commented-out PET numbers, ASA copies ABS, and TPU is a generic starting point that has not been tuned on this machine.
+Edit one line in `config/materials.cfg`. Nothing else changes. PLA and ABS use the pressure advance and retraction values
+from your old `print_start.cfg`. They date from when the repo had a 0.6 mm nozzle, so check them for the 0.4 mm nozzle you have now.
+PETG matches what the Pi did before: pressure advance 0.025 from `extruder.cfg` and the `[firmware_retraction]` defaults.
+ASA copies ABS, and TPU is a generic starting point that has not been tuned on this machine.
 Run the pressure advance calibration once per new material and write the result into its line.
 
 Known limits of guessing the material from temperatures: TPU looks like PLA, and polycarbonate or nylon look like ABS.
