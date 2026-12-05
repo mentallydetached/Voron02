@@ -39,12 +39,15 @@ M104 S0
 M140 S0
 PRINT_START BED=[first_layer_bed_temperature] EXTRUDER={first_layer_temperature[initial_extruder]+extruder_temperature_offset[initial_extruder]} MATERIAL={filament_type}
 ```
+The ready-made profile in `slicer_profiles/` uses the indexed form `MATERIAL={filament_type[initial_extruder]} NOZZLE={nozzle_diameter[initial_extruder]}`,
+which is the safe spelling for these slicers. `NOZZLE=` is optional, see "Swapping nozzles" below.
 OrcaSlicer (the temperature placeholders are from its documentation):
 ```
 M104 S0
 M140 S0
 PRINT_START BED=[bed_temperature_initial_layer_single] EXTRUDER=[nozzle_temperature_initial_layer]
 ```
+(With `NOZZLE={nozzle_diameter[initial_extruder]}` added if you want the slicer to report the nozzle, same caveat as `MATERIAL`.)
 To pass the filament type as well, Orca's documentation says `filament_type` is a per-filament list that needs an index,
 so append `MATERIAL={filament_type[initial_extruder]}` to that line. I have not run that line in a real slicer. If the
 slicer complains about it, delete the `MATERIAL=` part: without it `PRINT_START` infers the material from the temperatures.
@@ -78,6 +81,13 @@ for you. `moonraker.conf` already has the `[simplyprint]` and `[update_manager m
 The slicer's temperatures always win over the table. The table only supplies pressure advance, retraction,
 soak, chamber wait, filter speed and a per-material Z offset, plus temperatures when the slicer sent none.
 
+Retraction has one catch. The table's retraction values configure Klipper's **firmware retraction** (`G10`/`G11`), so they
+only matter if the slicer profile has "use firmware retraction" switched on. The Ellis profile does its own retraction in
+the slicer (`use_firmware_retraction = 0`, 0.5 mm at 30 mm/s), and then the table's retraction numbers do nothing and the
+slicer's filament preset decides. Pressure advance is different: the printer sets it, and the Ellis profile leaves its
+`SET_PRESSURE_ADVANCE` lines commented out, so there is no conflict. If you ever uncomment those lines in a filament preset,
+the slicer's value wins over the table, because it runs after `PRINT_START`.
+
 It always re-homes (`force_homing_in_start_print`), starts the bed heating immediately, soaks, waits for the chamber if the
 material wants one, then sets the Z offset (absolute, so it cannot build up between prints), the material settings,
 and does the prime line. The older `BED_TEMP` / `EXTRUDER_TEMP` names and `START_PRINT` / `END_PRINT` still work.
@@ -91,6 +101,44 @@ Run the pressure advance calibration once per new material and write the result 
 
 Known limits of guessing the material from temperatures: TPU looks like PLA, and polycarbonate or nylon look like ABS.
 If you print those, send `MATERIAL=` from the slicer and add a profile.
+
+### 4. Swapping nozzles
+Pressure advance and retraction depend on the nozzle, so the printer has to know which one is fitted. Nothing needs editing:
+
+- **Tell it from your phone**: press **NOZZLE_0_4**, **NOZZLE_0_6** or **NOZZLE_0_8** in the macro list, or run
+  `SET_NOZZLE SIZE=0.5` for any other size. It is remembered across restarts.
+- **Or let the slicer say**: a `NOZZLE=0.6` in the `PRINT_START` line wins for that print. If it disagrees with the nozzle you
+  told the printer, you get a red message and the slicer's value is used (the file was sliced for that nozzle).
+- **Keep what you tune**: after a pressure advance test on the new nozzle run `SAVE_TUNING MATERIAL=PLA PA=0.034`
+  (`RETRACT_LENGTH=` works too). It is stored with the nozzle and the material, so swapping nozzles swaps the tuning by itself.
+  `SAVE_TUNING Z_ADJUST=-0.05` keeps a first layer correction for the nozzle (nozzles are rarely exactly the same length).
+- **Or write starting values** for a size in `variable_nozzle_overrides` in `config/materials.cfg` (partial profiles are fine).
+
+Precedence, highest first: `SAVE_TUNING` values, `nozzle_overrides`, the base profile in `config/materials.cfg`.
+The base profiles are for `variable_default_nozzle` (0.4). A nozzle with no pressure advance of its own gets a red message
+and the base numbers, so a swap can never print with nothing. After a swap, check the first layer; the Z offset is
+the one thing a nozzle swap changes that software cannot know.
+Everything is stored in `~/printer_data/saved_variables.cfg`, which Klipper writes itself, so do not edit it by hand.
+
+## Slicer-agnostic printing: what the printer guarantees, and what the profile has to provide
+Most of what makes a print good and fast is decided in the slicer profile, not in the printer config: layer height, line
+widths, the volumetric flow limit (11 mm3/s in the Ellis profile, which is what really caps speed), speeds per feature and
+the acceleration per feature that the slicer sends with `M204`. Nothing in `PRINT_START` can recreate that, because by then
+the G-code is already written. So the quality comes from one good profile, set up once in the cloud slicer, and the printer
+config makes sure no profile can do harm and that the per-material details never need the slicer:
+
+| The printer config handles | Where |
+| - | - |
+| Pressure advance, per material and per nozzle | `config/materials.cfg`, `SAVE_TUNING` |
+| Temperatures, soak, chamber wait, filter, Z offset | `config/materials.cfg`, `PRINT_START` |
+| Acceleration when the slicer sends none | `variable_default_print_accel` (3500, the Ellis default) |
+| A slicer asking for more acceleration than `max_accel` | `macros/helpers/slicer_guard.cfg`: Klipper's own `M204` does not enforce `max_accel`, this does |
+| Feedrate above `max_velocity` | Klipper already clamps it for moves of the toolhead (not for extrusion-only moves such as retractions) |
+| Input shaper drift from loose screws | the retune section below |
+
+What stays in the slicer profile: layer height, widths, speeds, accelerations, volumetric flow, fan, seam, supports, and
+retraction (unless you switch on firmware retraction). A ready-made profile for the Voron 0.2 with a 0.4 mm nozzle
+(Ellis "Decorative Standard 11 mm3/s", start G-code already sending the parameters) is in `slicer_profiles/`.
 
 ## Input shaper retune on every print, with a loose-screw warning (optional)
 A Voron's screws work loose, and every bit of slack moves the resonance a little. With an accelerometer fitted,

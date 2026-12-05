@@ -1,0 +1,33 @@
+# Slicer profile for the cloud slicer
+
+`Ellis_Decorative_Standard_11mm3_Voron02_0.4mm.ini` is the Ellis "Decorative Standard (11 mm3/s)" print profile, taken from
+a SuperSlicer 2.4 export of your own (generated 2022-11-10), adjusted only so it fits this printer. The export is a **0.4 mm**
+profile (`nozzle_diameter = 0.4`, printer name "Ellis - Voron (0.4mm)"), for a 350 mm Voron 2.
+
+## What was changed (everything else is byte for byte the original)
+| Setting | Was | Now | Why |
+| - | - | - | - |
+| `bed_shape` | 350 x 350 | 120 x 120 | Voron 0.2 |
+| `max_print_height` | 320 | 120 | Voron 0.2 (`position_max: 120`) |
+| `start_gcode` | `PRINT_START` | `M104 S0`, `M140 S0`, then `PRINT_START` with `BED`, `EXTRUDER`, `MATERIAL`, `NOZZLE` | one-click: the printer picks its material and nozzle settings itself |
+| `wipe_tower_x/y` | 180 / 140 | 10 / 10 | the wipe tower is off, but the old position was outside a 120 mm bed |
+| `printer_settings_id`, `print_settings_id` | Ellis names | names that say Voron 0.2 | so the presets are recognisable |
+| `bed_custom_model`, `bed_custom_texture`, `host_type`, `print_host`, `printhost_*`, `physical_printer_settings_id`, `threads` | set | removed | paths and settings of the original PC |
+
+Speeds (perimeters 150, external perimeters 80, infill 300, bridges 140), accelerations (750 to 3500), line widths (115%,
+first layer 125%, infill 160%), layer height 0.2, first layer 0.25 and the volumetric limit of 11 mm3/s are untouched.
+`11 mm3/s` is the conservative Ellis variant; if your hotend melts more, raise `max_volumetric_speed` after a flow test.
+
+## Before you use it
+- **The filament part is the original ABS** ("ABS - KVP": 250 C, bed 110, flow multiplier 0.924, fan 50 to 100%).
+  Make one filament preset per material (PLA, PETG, ABS) with its own temperatures, fan, extrusion multiplier, and set the
+  **filament type** correctly. The printer reads it through `MATERIAL=` to pick pressure advance, soak and chamber settings.
+- **Retraction stays in the slicer** (0.5 mm at 30 mm/s, 0.2 mm z-hop), as in the Ellis profile. The retraction numbers in
+  `config/materials.cfg` only apply if you switch on "use firmware retraction".
+- Pressure advance: the profile's filament start G-code has its `SET_PRESSURE_ADVANCE` lines commented out. Leave them that way and
+  the printer's per-material and per-nozzle values are used.
+- **Not tested in a real slicer.** This file comes from SuperSlicer. SimplyPrint's cloud slicer runs PrusaSlicer, OrcaSlicer
+  and others, not SuperSlicer, so options that exist only in SuperSlicer (for example the `monotonicgapfill` fill patterns, bridge type,
+  thin wall merging and overhang speed by width) can be ignored or replaced by defaults on import, and then the print will not
+  be identical to what SuperSlicer produces. Check the import messages, the start G-code and the bed shape, and print a calibration
+  cube before trusting it.
