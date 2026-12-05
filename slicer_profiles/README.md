@@ -15,6 +15,7 @@ profile (`nozzle_diameter = 0.4`, printer name "Ellis - Voron (0.4mm)"), for a 3
 | `max_print_height` | 320 | 120 | Voron 0.2 (`position_max: 120`) |
 | `start_gcode` | `PRINT_START` | `M104 S0`, `M140 S0`, then `PRINT_START` with `BED`, `EXTRUDER`, `MATERIAL`, `NOZZLE` | one-click: the printer picks its material and nozzle settings itself |
 | `start_gcode` | `EXTRUDER=` added `extruder_temperature_offset` | removed | SuperSlicer-only placeholder (it was 0); PrusaSlicer-based slicers stop with an unknown variable error |
+| `extrusion_width`, `first_layer_`, `solid_infill_`, `top_infill_extrusion_width` | 115% / 125% / 140% / 100% | 0.46 / 0.5 / 0.56 / 0.4 mm | same widths: SuperSlicer takes % of the nozzle, PrusaSlicer % of the layer height (100% became 0.2 mm). Values in mm are read the same by both. They are for the 0.4 mm nozzle |
 | `wipe_tower_x/y` | 180 / 140 | 10 / 10 | the wipe tower is off, but the old position was outside a 120 mm bed |
 | `printer_settings_id`, `print_settings_id` | Ellis names | names that say Voron 0.2 | so the presets are recognisable |
 | `bed_custom_model`, `bed_custom_texture`, `host_type`, `print_host`, `printhost_*`, `physical_printer_settings_id`, `threads` | set | removed | paths and settings of the original PC |
