@@ -116,7 +116,9 @@ Pressure advance and retraction depend on the nozzle, so the printer has to know
 
 Precedence, highest first: `SAVE_TUNING` values, `nozzle_overrides`, the base profile in `config/materials.cfg`.
 The base profiles are for `variable_default_nozzle` (0.4). A nozzle with no pressure advance of its own gets a red message
-and the base numbers, so a swap can never print with nothing. After a swap, check the first layer; the Z offset is
+and the base numbers, so a swap can never print with nothing. PLA and ABS were tuned about three years ago on a nozzle
+nobody remembers, so `nozzle_overrides` gives the 0.6 the same numbers as the 0.4 for those two until you retune; PETG, ASA
+and TPU on a 0.6 still show the red notice. After a swap, check the first layer; the Z offset is
 the one thing a nozzle swap changes that software cannot know.
 Everything is stored in `~/printer_data/saved_variables.cfg`, which Klipper writes itself, so do not edit it by hand.
 
