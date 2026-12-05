@@ -1,6 +1,10 @@
 # Slicer profile for the cloud slicer
 
-`Ellis_Decorative_Standard_11mm3_Voron02_0.4mm.ini` is the Ellis "Decorative Standard (11 mm3/s)" print profile, taken from
+Three files, one per material: `Voron02_Ellis_Decorative_11mm3_0.4mm_PLA.ini`, `..._PETG.ini` and `..._ABS.ini`.
+Print and printer settings are identical in all three; only the filament part differs. In SimplyPrint, import
+each one with the PrusaSlicer engine and tag it with its own material only.
+
+They are the Ellis "Decorative Standard (11 mm3/s)" print profile, taken from
 a SuperSlicer 2.4 export of your own (generated 2022-11-10), adjusted only so it fits this printer. The export is a **0.4 mm**
 profile (`nozzle_diameter = 0.4`, printer name "Ellis - Voron (0.4mm)"), for a 350 mm Voron 2.
 
@@ -10,6 +14,7 @@ profile (`nozzle_diameter = 0.4`, printer name "Ellis - Voron (0.4mm)"), for a 3
 | `bed_shape` | 350 x 350 | 120 x 120 | Voron 0.2 |
 | `max_print_height` | 320 | 120 | Voron 0.2 (`position_max: 120`) |
 | `start_gcode` | `PRINT_START` | `M104 S0`, `M140 S0`, then `PRINT_START` with `BED`, `EXTRUDER`, `MATERIAL`, `NOZZLE` | one-click: the printer picks its material and nozzle settings itself |
+| `start_gcode` | `EXTRUDER=` added `extruder_temperature_offset` | removed | SuperSlicer-only placeholder (it was 0); PrusaSlicer-based slicers stop with an unknown variable error |
 | `wipe_tower_x/y` | 180 / 140 | 10 / 10 | the wipe tower is off, but the old position was outside a 120 mm bed |
 | `printer_settings_id`, `print_settings_id` | Ellis names | names that say Voron 0.2 | so the presets are recognisable |
 | `bed_custom_model`, `bed_custom_texture`, `host_type`, `print_host`, `printhost_*`, `physical_printer_settings_id`, `threads` | set | removed | paths and settings of the original PC |
@@ -19,9 +24,10 @@ first layer 125%, infill 160%), layer height 0.2, first layer 0.25 and the volum
 `11 mm3/s` is the conservative Ellis variant; if your hotend melts more, raise `max_volumetric_speed` after a flow test.
 
 ## Before you use it
-- **The filament part is the original ABS** ("ABS - KVP": 250 C, bed 110, flow multiplier 0.924, fan 50 to 100%).
-  Make one filament preset per material (PLA, PETG, ABS) with its own temperatures, fan, extrusion multiplier, and set the
-  **filament type** correctly. The printer reads it through `MATERIAL=` to pick pressure advance, soak and chamber settings.
+- **Filament parts.** ABS is the original tuned "ABS - KVP" (250 C, bed 110, flow 0.924, fan 50 to 100%).
+  PLA (210 C, bed 60, fan 100%) and PETG (235 C, bed 80, chamber 35, fan 30 to 50%) use the temperatures from
+  `config/materials.cfg`, with a neutral flow of 1.0 that is **not tuned**: run a flow test and set the extrusion
+  multiplier before trusting them. `filament_type` is set correctly in each, which is what `MATERIAL=` sends.
 - **Retraction stays in the slicer** (0.5 mm at 30 mm/s, 0.2 mm z-hop), as in the Ellis profile. The retraction numbers in
   `config/materials.cfg` only apply if you switch on "use firmware retraction".
 - Pressure advance: the profile's filament start G-code has its `SET_PRESSURE_ADVANCE` lines commented out. Leave them that way and
