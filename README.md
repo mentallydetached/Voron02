@@ -29,6 +29,28 @@ Requires the following to be installed (Path to install from KIAUH specified):
 The goal: slice in a cloud slicer, press print, and never edit firmware or open a desktop slicer.
 That works because the printer config, not the slicer profile, decides everything material specific.
 
+### Share-to-print (the easiest way)
+The home server slices for the printer. On the phone, share a model file (STL, 3MF incl. MakerWorld /
+Printables projects, OBJ or ZIP) to the **Voron Print** app (Home Assistant, `/voron-print/`,
+installed once from Chrome with "Add to Home screen"), check the filament (preselected: the one the
+printer says is loaded) and tap **Print**. The server's auto-slicer then:
+
+- keeps the designer's orientation and turns the model for the smallest footprint;
+- if it is too big for the usable 118 x 112 x 118 mm: places it diagonally, else splits separate bodies,
+  else **cuts** it into the fewest even pieces with 2.1 mm holes for 1.75 mm filament pegs;
+- packs the parts onto plates, decides supports (organic) unless you pick On/Off, and uses 0.12 mm
+  layers for small uncut models (all parts within 60 mm), else 0.20 mm;
+- slices with PrusaSlicer and **this repo's**
+  `slicer_profiles/Voron02_Ellis_Decorative_11mm3_0.4mm_<MATERIAL>.ini` (fetched from the printer, so a
+  profile fix here applies to the next print);
+- uploads to `gcodes/autoslice/<date>-<model>/`, starts plate 1 if the printer is idle, and sends a
+  phone notification when a plate is done, with a button that starts the next one.
+
+Its `PRINT_START` carries `MATERIAL=`, so everything below (temperatures, filter, loaded filament)
+applies. The service lives in the Home Assistant config repo (`tools/autoslicer`,
+`custom_components/voron_print`). Limits: single colour (Bambu painting and modifiers are ignored);
+cuts are geometric, not artistic; the bed must be clear when you tap Print.
+
 ### 1. One-time slicer setup
 Put this in the machine **start G-code** of the Voron 0.2 profile in whichever cloud slicer you use.
 Everything on the `PRINT_START` line is optional, see "What PRINT_START does" below.
