@@ -60,3 +60,11 @@ Sliced estimate for a detailed 83 mm model: 10 h 07 min with the standard file, 
 default until it has passed a motion dry run and a short real print (no layer shifts, no stringing or blobs). To promote one:
 `git mv X_FAST.ini X.ini` after saving the old file under another name. PrusaSlicer has no acceleration setting for supports, overhangs,
 thin walls or gap fill, so those lines in the profiles do nothing.
+
+## Standard ABS/ASA/PETG speeds and supports, 2026-12-10
+A 200% speed run of the old ASA file showed no quality loss and flow peaks of 9-10 mm3/s, so the standard ABS/ASA/PETG files now use a
+14 mm3/s cap, walls 150 (outer) / 250 (inner) mm/s and small perimeters 60 mm/s, with only a small acceleration bump (outer wall 1000,
+inner 1500, infill/travel/default 4000; was 750/1000/3500). Retraction is unchanged. Bigger accelerations stay in the *_FAST files until
+they pass a watched test. Supports (all four materials): 0.25 mm gap under the part (was 0.1) and 0.8 mm beside it (was 75% of a line,
+~0.34 mm); the old values fused ASA organic supports to the part. Untested on the printer: if they now sag or come off too easily,
+go to 0.2 / 0.6.
