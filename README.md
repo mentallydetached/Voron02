@@ -77,6 +77,8 @@ slicer complains about it, delete the `MATERIAL=` part: without it `PRINT_START`
 The material only reaches the printer if the filament profile in the slicer has the right filament type set (a "Generic PETG" profile
 has to say PETG). If the type is wrong or empty, `PRINT_START` falls back to the temperatures and says so in the console.
 
+For layer progress in Fluidd and Home Assistant, PrusaSlicer-based slicers can also report layers: add `SET_PRINT_STATS_INFO TOTAL_LAYER=[total_layer_count]` before `PRINT_START` and `SET_PRINT_STATS_INFO CURRENT_LAYER=1` after it, and `SET_PRINT_STATS_INFO CURRENT_LAYER={layer_num + 1}` as the before-layer-change G-code (the profiles in `slicer_profiles/` do).
+
 End G-code: `PRINT_END`
 
 Where to put it:
