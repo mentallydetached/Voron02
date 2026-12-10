@@ -18,6 +18,12 @@ profile (`nozzle_diameter = 0.4`, printer name "Ellis - Voron (0.4mm)"), for a 3
 | `start_gcode` | `EXTRUDER=` added `extruder_temperature_offset` | removed | SuperSlicer-only placeholder (it was 0); PrusaSlicer-based slicers stop with an unknown variable error |
 | `extrusion_width`, `first_layer_`, `solid_infill_`, `top_infill_extrusion_width` | 115% / 125% / 140% / 100% | 0.46 / 0.5 / 0.56 / 0.4 mm | same widths: SuperSlicer takes % of the nozzle, PrusaSlicer % of the layer height (100% became 0.2 mm). Values in mm are read the same by both. They are for the 0.4 mm nozzle |
 | `wipe_tower_x/y` | 180 / 140 | 10 / 10 | the wipe tower is off, but the old position was outside a 120 mm bed |
+| `fill_pattern` | monotonic | gyroid | PrusaSlicer has no monotonic sparse infill and refused the whole profile ("Invalid value for --fill-pattern"); gyroid is its own default, density stays 10% |
+| `top_fill_pattern`, `bottom_fill_pattern` | monotonicgapfill | monotonic | SuperSlicer-only; PrusaSlicer substituted monotonic anyway |
+| `seam_position` | cost | aligned | SuperSlicer-only; PrusaSlicer substituted aligned anyway |
+| `bridge_flow_ratio` | 85% | 0.85 | PrusaSlicer takes a ratio and rejected 85% as out of range |
+| `max_layer_height` | 75% | 0.3 | PrusaSlicer takes mm (75% of the 0.4 nozzle); as a percentage it broke support generation ("negative spacing") |
+| `fuzzy_skin_point_dist`, `fuzzy_skin_thickness` | 200% / 150% | 0.8 / 0.3 | PrusaSlicer takes mm (fuzzy skin itself is off) |
 | `printer_settings_id`, `print_settings_id` | Ellis names | names that say Voron 0.2 | so the presets are recognisable |
 | `bed_custom_model`, `bed_custom_texture`, `host_type`, `print_host`, `printhost_*`, `physical_printer_settings_id`, `threads` | set | removed | paths and settings of the original PC |
 
@@ -36,7 +42,9 @@ first layer 125%, infill 160%), layer height 0.2, first layer 0.25 and the volum
   `config/materials.cfg` only apply if you switch on "use firmware retraction".
 - Pressure advance: the profile's filament start G-code has its `SET_PRESSURE_ADVANCE` lines commented out. Leave them that way and
   the printer's per-material and per-nozzle values are used.
-- **Not tested in a real slicer.** This file comes from SuperSlicer. SimplyPrint's cloud slicer runs PrusaSlicer, OrcaSlicer
+- **Tested with PrusaSlicer 2.9.2** (command line, Debian trixie, Dec 2026): all five profiles load with no substitutions and
+  slice; the output starts `PRINT_START BED=.. EXTRUDER=.. MATERIAL=.. NOZZLE=0.4` (TPU sends `FLEX`, which the printer
+  reads as TPU). The rows above are what it took. Background: the file comes from SuperSlicer. SimplyPrint's cloud slicer runs PrusaSlicer, OrcaSlicer
   and others, not SuperSlicer, so options that exist only in SuperSlicer (for example the `monotonicgapfill` fill patterns, bridge type,
   thin wall merging and overhang speed by width) can be ignored or replaced by defaults on import, and then the print will not
   be identical to what SuperSlicer produces. Check the import messages, the start G-code and the bed shape, and print a calibration
