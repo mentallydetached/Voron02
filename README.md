@@ -31,11 +31,12 @@ That works because the printer config, not the slicer profile, decides everythin
 
 ### Share-to-print (the easiest way)
 The home server slices for the printer. On the phone, share a model file (STL, 3MF incl. MakerWorld /
-Printables projects, OBJ or ZIP) to the **Voron Print** app (Home Assistant, `/voron-print/`,
+Printables projects, OBJ, STEP, AMF, PLY or ZIP) to the **Voron Print** app (Home Assistant, `/voron-print/`,
 installed once from Chrome with "Add to Home screen"), check the filament (preselected: the one the
 printer says is loaded) and tap **Print**. The server's auto-slicer then:
 
-- keeps the designer's orientation and turns the model for the smallest footprint;
+- keeps the designer's orientation (STEP files: largest flat face down) and turns the model for the
+  smallest footprint;
 - if it is too big for the usable 118 x 112 x 118 mm: places it diagonally, else splits separate bodies,
   else **cuts** it into the fewest even pieces with 2.1 mm holes for 1.75 mm filament pegs;
 - packs the parts onto plates, decides supports (organic) unless you pick On/Off, and uses 0.12 mm
