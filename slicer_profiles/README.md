@@ -49,3 +49,12 @@ first layer 125%, infill 160%), layer height 0.2, first layer 0.25 and the volum
   thin wall merging and overhang speed by width) can be ignored or replaced by defaults on import, and then the print will not
   be identical to what SuperSlicer produces. Check the import messages, the start G-code and the bed shape, and print a calibration
   cube before trusting it.
+
+## Speed retune (ABS, ASA, PETG), 2026-12-10
+The Revo moves about 16 mm3/s, so the ABS/ASA/PETG files use a 14 mm3/s cap (PLA stays at 11, TPU is unchanged).
+Walls 120 (outer) / 200 (inner) mm/s, small perimeters 100 mm/s (PrusaSlicer treats loops under ~41 mm as small, SuperSlicer only
+under 20 mm), accelerations outer 2000 / inner 4000 / infill 6000 / travel 8000 mm/s2 (input shaper MZV, Klipper cap 12000),
+retraction 0.4 mm with a 0.1 mm Z-hop. PrusaSlicer has no acceleration setting for supports, overhangs, thin walls or gap fill,
+so those lines in the profile do nothing. Sliced estimates for a detailed 83 mm model: 10 h 07 min before, about 7 h 48 min after.
+If stringing, blobs, ringing or skipped steps show up, lower the accelerations first, then the Z-hop and retraction, or
+`git revert` the commit that made this change.
