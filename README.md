@@ -74,8 +74,9 @@ for you. `moonraker.conf` already has the `[simplyprint]` and `[update_manager m
 
 | Slicer sends | Result |
 | - | - |
-| MATERIAL known (or an alias such as PET, PLA+, PETG-CF) | that profile from `config/materials.cfg` |
-| MATERIAL missing or unknown, temperatures sent | material guessed from the bed temperature (or nozzle temperature if no bed temperature), with a red warning in the console |
+| MATERIAL known (or an alias such as PET, PLA+, PETG-CF) | that profile from `config/materials.cfg`, and the printer remembers it as the loaded filament |
+| MATERIAL missing, a loaded filament is known | the loaded filament's profile (see "The loaded filament" below) |
+| MATERIAL unknown, or missing with no loaded filament, temperatures sent | material guessed from the bed temperature (or nozzle temperature if no bed temperature), with a red warning in the console |
 | nothing at all | your default material (PETG, set by `variable_default_material` in `config/materials.cfg`) and a red warning |
 
 The slicer's temperatures always win over the table. The table only supplies pressure advance, retraction,
@@ -91,6 +92,17 @@ the slicer's value wins over the table, because it runs after `PRINT_START`.
 It always re-homes (`force_homing_in_start_print`), starts the bed heating immediately, soaks, waits for the chamber if the
 material wants one, then sets the Z offset (absolute, so it cannot build up between prints), the material settings,
 and does the prime line. The older `BED_TEMP` / `EXTRUDER_TEMP` names and `START_PRINT` / `END_PRINT` still work.
+
+**The loaded filament.** The printer remembers which filament is in it (`loaded_material` in
+`~/printer_data/saved_variables.cfg`). `LOAD_FILAMENT MATERIAL=PETG` heats to that material's temperature from the table,
+loads, and remembers it; `SET_LOADED_MATERIAL MATERIAL=PETG` only remembers it (the filament is already in); and every
+print whose `PRINT_START` names a material updates it. Home Assistant's filament picker reads and sets the same value.
+
+**The carbon filter decides itself.** `variable_filter_enabled: True` in `config/variables.cfg` (it was False, so every
+filter command did nothing). `PRINT_START` runs the filter at the material's `filter` speed (0.8 for ABS and ASA) and switches
+it off for the others (the soak may have used it to spread heat). `PRINT_END` keeps it at full speed for 10 minutes only after
+a print that used it (`PRINT_END FILTER_TIME=20` changes the minutes), and a new print cancels that countdown so it cannot
+switch the filter off mid-print. Before this, the countdown was 10 seconds: `UPDATE_DELAYED_GCODE` counts seconds.
 
 ### 3. Adding or tuning a material
 Edit one line in `config/materials.cfg`. Nothing else changes. PLA and ABS use the pressure advance and retraction values

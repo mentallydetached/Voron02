@@ -1,7 +1,8 @@
 # Slicer profile for the cloud slicer
 
-Three files, one per material: `Voron02_Ellis_Decorative_11mm3_0.4mm_PLA.ini`, `..._PETG.ini` and `..._ABS.ini`.
-Print and printer settings are identical in all three; only the filament part differs. In SimplyPrint, import
+Five files, one per material: `Voron02_Ellis_Decorative_11mm3_0.4mm_PLA.ini`, `..._PETG.ini`, `..._ABS.ini`, `..._ASA.ini`
+and `..._TPU.ini`. Print and printer settings are identical in all of them; only the filament part differs. The home server's
+auto-slicer (share-to-print) reads these same files from the printer, so a change here is used by the next print. In SimplyPrint, import
 each one with the PrusaSlicer engine and tag it with its own material only.
 
 They are the Ellis "Decorative Standard (11 mm3/s)" print profile, taken from
@@ -29,6 +30,8 @@ first layer 125%, infill 160%), layer height 0.2, first layer 0.25 and the volum
   PLA (210 C, bed 60, fan 100%) and PETG (235 C, bed 80, chamber 35, fan 30 to 50%) use the temperatures from
   `config/materials.cfg`, with a neutral flow of 1.0 that is **not tuned**: run a flow test and set the extrusion
   multiplier before trusting them. `filament_type` is set correctly in each, which is what `MATERIAL=` sends.
+  ASA is the ABS file with ASA temperatures (255 C, bed 105; flow 0.924 from ABS, not tuned for ASA). TPU is the PLA file
+  with the filament part of the `Voron02_TPU_95A.ini` preset (230/235 C, bed 50/55, 3 mm3/s, 0.8 mm retraction, fan 50%).
 - **Retraction stays in the slicer** (0.5 mm at 30 mm/s, 0.2 mm z-hop), as in the Ellis profile. The retraction numbers in
   `config/materials.cfg` only apply if you switch on "use firmware retraction".
 - Pressure advance: the profile's filament start G-code has its `SET_PRESSURE_ADVANCE` lines commented out. Leave them that way and
