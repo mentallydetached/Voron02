@@ -113,8 +113,14 @@ slicer's filament preset decides. Pressure advance is different: the printer set
 the slicer's value wins over the table, because it runs after `PRINT_START`.
 
 It always re-homes (`force_homing_in_start_print`), starts the bed heating immediately, soaks, waits for the chamber if the
-material wants one, then sets the Z offset (absolute, so it cannot build up between prints), the material settings,
+material wants one (see below), then sets the Z offset (absolute, so it cannot build up between prints), the material settings,
 and does the prime line. The older `BED_TEMP` / `EXTRUDER_TEMP` names and `START_PRINT` / `END_PRINT` still work.
+
+**Chamber wait.** `HEATSOAK_CHAMBER` samples the chamber sensor every 30 s and ends at the first of: the chamber reached its
+target (`chamber` in `materials.cfg`); it is at least `chamber_min`, has been waiting 6 minutes, and is rising by less than
+0.1 C/min over the last 10 minutes ("settled"); or `print_default_chamber_max_heating_time` (30 min) ran out. The console says
+which one ended it. With a 105 C bed this machine plateaus around 42 C, so ABS/ASA (target 45, floor 38) normally start on
+"settled". Tune `chamber_min` per material; `HEATSOAK_CHAMBER TEMP= MIN= MINTIME= SETTLE= MAXTIME=` can also be run by hand.
 
 **The loaded filament.** The printer remembers which filament is in it (`loaded_material` in
 `~/printer_data/saved_variables.cfg`). `LOAD_FILAMENT MATERIAL=PETG` heats to that material's temperature from the table,
