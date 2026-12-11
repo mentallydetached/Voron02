@@ -52,6 +52,8 @@ first layer 125%, infill 160%), layer height 0.2, first layer 0.25 and the volum
   cube before trusting it.
 
 ## Fast variants (ABS, ASA, PETG): untested
+
+**2026-12-10 retune** (supersedes the numbers below): flow cap 9 mm3/s with all speeds above it, accelerations outer 6000 / inner 8000 / infill and solid 10000 / top 4000 / travel 12000, and the start G-code sets Klipper's square_corner_velocity 10 and minimum_cruise_ratio 0.25 for the print (PRINT_START resets both to printer.cfg first). A Klipper planner simulation of the tea light puts it at 4.8 h, from 6.3 h; Z-hop is the next biggest cost (about 1 h with max_z_accel 45).
 `..._ABS_FAST.ini`, `..._ASA_FAST.ini` and `..._PETG_FAST.ini` are the same profiles retuned for speed: flow cap 14 mm3/s (the Revo does
 about 16; the standard files use 11), walls 120 / 200 mm/s, small perimeters 100 mm/s (PrusaSlicer treats loops under ~41 mm around as small,
 SuperSlicer only under 20 mm), accelerations outer 2000 / inner 4000 / infill 6000 / travel 8000 mm/s2, retraction 0.4 mm, Z-hop 0.1 mm.
