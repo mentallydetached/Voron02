@@ -51,7 +51,10 @@ first layer 125%, infill 160%), layer height 0.2, first layer 0.25 and the volum
   be identical to what SuperSlicer produces. Check the import messages, the start G-code and the bed shape, and print a calibration
   cube before trusting it.
 
-## Fast variants (ABS, ASA, PETG): untested
+## Fast variants (ABS, ASA, PETG, PLA): untested
+
+**PLA_FAST (2026-12-12):** the PLA file with ASA_FAST's motion settings (the accelerations, top speeds, start G-code and retraction 0.4 / Z-hop 0.08 below); it keeps PLA's temperatures, full cooling, 15 s minimum layer time and its 11 mm3/s flow cap (ASA_FAST uses 9). Sliced estimates for the runout sensor foot at 0.12 mm: 87 -> 69 min (Decorative), 108 -> 76 min (Functional strength: 4 walls, 40 %). Voron Print offers it as Fast for PLA.
+
 
 **2026-12-10 retune** (supersedes the numbers below): flow cap 9 mm3/s with all speeds above it, accelerations outer 6000 / inner 8000 / infill and solid 10000 / top 4000 / travel 12000, and the start G-code sets Klipper's square_corner_velocity 10 and minimum_cruise_ratio 0.25 for the print (PRINT_START resets both to printer.cfg first). A Klipper planner simulation of the tea light puts it at 4.8 h, from 6.3 h; Z-hop is the next biggest cost (about 1 h with max_z_accel 45).
 `..._ABS_FAST.ini`, `..._ASA_FAST.ini` and `..._PETG_FAST.ini` are the same profiles retuned for speed: flow cap 14 mm3/s (the Revo does
