@@ -42,6 +42,15 @@ NOZZLES = {
     },
 }
 
+# Per nozzle: settings that get at least this value; a material whose 0.4 mm file asks for more keeps its own,
+# and a file without the setting gets the line. The 0.6 mm first layer (0.30 mm x 0.75 mm) lays 1.8 times the
+# plastic per mm of the 0.4 mm one (0.25 x 0.50), and the first 0.6 mm PLA print (2026-12-14, drawer parts)
+# showed a bad elephant's foot: 0.3 mm compensation, alongside SAVE_TUNING NOZZLE=0.6 Z_ADJUST=0.07 (the
+# lift the 0.4 mm nozzle needed). ABS and ASA keep their 0.5.
+NOZZLE_MINIMUMS = {
+    "0.6": {"elefant_foot_compensation": 0.3},
+}
+
 
 def derive(text: str, nozzle: str) -> str:
     values = NOZZLES[nozzle]
@@ -57,6 +66,13 @@ def derive(text: str, nozzle: str) -> str:
     missing = set(values) - seen
     if missing:
         raise SystemExit(f"Not in the 0.4 mm file: {', '.join(sorted(missing))}")
+    for key, low in NOZZLE_MINIMUMS.get(nozzle, {}).items():
+        at = next((i for i, line in enumerate(lines) if line.split(" = ", 1)[0] == key and " = " in line), None)
+        if at is None:
+            end = len(lines) - 1 if lines and lines[-1] == "" else len(lines)
+            lines.insert(end, f"{key} = {low:g}")
+        elif float(lines[at].split(" = ", 1)[1] or 0) < low:
+            lines[at] = f"{key} = {low:g}"
     if lines and lines[0].startswith("#"):
         lines[0] = lines[0].replace(f"{SOURCE} mm nozzle", f"{nozzle} mm nozzle")
     lines.insert(1, f"# Made by make_nozzle_profiles.py from the {SOURCE} mm file: edit that one, then run it again.")
