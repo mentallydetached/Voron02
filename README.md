@@ -229,6 +229,15 @@ through Crowsnest) is installed on the Pi, not in this repo. Moonraker's SimplyP
 the wrong one, set `webcam_name` in `[simplyprint]`. The webcam is not defined in `moonraker.conf` because the web UI keeps
 its own list.
 
+## Wi-Fi power saving (set up on the Pi, not in this repo)
+The Pi's Wi-Fi radio power saving dropped the connection now and then: Home Assistant's Moonraker
+integration reconnected over and over and `voron.local` stopped resolving (2026-12-14; prints were not
+affected, Klipper prints from the Pi's own storage). Power saving is now off at every boot by
+`/etc/systemd/system/wifi-powersave-off.service` (a oneshot running `/sbin/iwconfig wlan0 power off`, after
+`wlan0` appears). Check with `iwconfig wlan0` (`Power Management:off`). After the change, 356 of 360 checks
+every 5 s answered over 30 minutes. To undo: `sudo systemctl disable --now wifi-powersave-off.service`, delete
+the unit file, `sudo iwconfig wlan0 power on`. Re-create it after reinstalling the Pi's OS.
+
 ## Optional hardware
 - **Bed probe**: with a probe and `[bed_mesh]` configured, `PRINT_START` automatically runs
   `BED_MESH_CALIBRATE ADAPTIVE=1 ADAPTIVE_MARGIN=5`. Put the probe config in `config/hardware/probe.cfg` and enable its include in
