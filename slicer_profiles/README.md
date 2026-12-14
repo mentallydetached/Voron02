@@ -74,3 +74,26 @@ inner 1500, infill/travel/default 4000; was 750/1000/3500). Retraction is unchan
 they pass a watched test. Supports (all four materials): 0.25 mm gap under the part (was 0.1) and 0.8 mm beside it (was 75% of a line,
 ~0.34 mm); the old values fused ASA organic supports to the part. Untested on the printer: if they now sag or come off too easily,
 go to 0.2 / 0.6.
+
+## 0.6 mm nozzle (2026-12-14)
+`..._0.6mm_<MATERIAL>.ini` (all nine, Fast ones included) are made from the 0.4 mm files by `make_nozzle_profiles.py`:
+only the nozzle-dependent settings change. **Edit the 0.4 mm files, then run `python3 make_nozzle_profiles.py`** and commit
+both (`--check` tells whether the generated files are out of date).
+
+| Setting | 0.4 mm | 0.6 mm |
+| - | - | - |
+| `nozzle_diameter` (sent as `NOZZLE=` to `PRINT_START`) | 0.4 | 0.6 |
+| `extrusion_width` / `first_layer_` / `solid_infill_` / `top_infill_extrusion_width` | 0.46 / 0.5 / 0.56 / 0.4 | 0.69 / 0.75 / 0.84 / 0.6 (same ratios to the nozzle) |
+| `layer_height` / `first_layer_height` | 0.2 / 0.25 | 0.3 / 0.3 (Bambu Lab's 0.6 mm standard) |
+| `min_layer_height` / `max_layer_height` | 0.08 / 0.3 | 0.12 / 0.45 |
+| `ironing_spacing` | 0.1 | 0.15 |
+
+Unchanged on purpose: speeds, accelerations, retraction, supports and the flow caps (11 / 14 / 9 mm3/s). The cap is what the
+hotend melts, not what the nozzle passes, so a 0.6 mm nozzle saves time where the toolhead is not at the cap (fewer layers,
+fewer lines, small parts) rather than on long straight lines. Raising the cap needs a flow test with the 0.6 mm nozzle first.
+
+The auto-slicer (Voron Print) slices with the files for the nozzle the printer was told about: `SET_NOZZLE SIZE=0.6` or the
+`NOZZLE_0_4` / `NOZZLE_0_6` macro buttons (stored as `nozzle_size`; never set = `variable_default_nozzle`, 0.4). `PRINT_START`
+then takes that nozzle's pressure advance and retraction (`variable_nozzle_overrides`, then `SAVE_TUNING`) and its own Z offset
+(`tune_0p6_z`: baby-step the first layer after the swap and keep it with `SAVE_TUNING Z_ADJUST=...`). Untested on the printer:
+print a first layer and a small part before trusting it.
