@@ -71,8 +71,9 @@ light, and primes. Every parameter is optional:
 ## Optional
 
 - **Input shaper retune and loose-screw warning** (off): needs the accelerometer wired and `config/hardware/adxl.cfg` included in
-  `printer.cfg`; enabling it without the hardware stops Klipper. Tighten everything, press `RESONANCE_BASELINE` once, and every print then
-  retunes and warns when the resonance moved over 8 %. If the sensor is removed, set `variable_resonance_check_every_n_prints` to 0.
+  `printer.cfg`; enabling it without the hardware stops Klipper. Tighten everything, press `RESONANCE_BASELINE` once, and set
+  `variable_resonance_check_every_n_prints` to 1: every print then retunes and warns when the resonance moved over 8 %. Back to 0 before
+  removing the sensor.
 - **Bed probe**: with `[bed_mesh]` configured, `PRINT_START` meshes the printed area by itself.
 - **Filament runout sensor**: template in `config/hardware/runout_sensor.cfg`.
 
