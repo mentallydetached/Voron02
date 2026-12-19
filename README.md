@@ -56,6 +56,7 @@ light, and primes. Every parameter is optional:
 ### Chamber light
 
 100 % while printing (`PRINT_START`), 50 % after it (`PRINT_END`, `CANCEL_PRINT`), off once the plate is cleared (`PLATE_CLEAN`).
+On the printer's screen, "Plate is clear" is the first menu entry while the plate isn't cleared: press the knob twice.
 The plate's state is the saved variable `plate_clean` (False from `PRINT_START` until `PLATE_CLEAN`); after a restart the light comes
 back at 50 % while it's False, and Voron Print won't start a print until it's True. Levels are `light_intensity_*` in
 `config/variables.cfg`. The idle timeout leaves the light alone. There is no fade on purpose: Klipper updates the pin too rarely
