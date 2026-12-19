@@ -55,8 +55,11 @@ light, and primes. Every parameter is optional:
 
 ### Chamber light
 
-`PRINT_START` turns it on, `PRINT_END` and `CANCEL_PRINT` dim it, `PLATE_CLEAN` turns it off. Levels are `light_intensity_*` in
-`config/variables.cfg`. There is no fade on purpose: Klipper updates the pin too rarely for a smooth one.
+100 % while printing (`PRINT_START`), 50 % after it (`PRINT_END`, `CANCEL_PRINT`), off once the plate is cleared (`PLATE_CLEAN`).
+The plate's state is the saved variable `plate_clean` (False from `PRINT_START` until `PLATE_CLEAN`); after a restart the light comes
+back at 50 % while it's False, and Voron Print won't start a print until it's True. Levels are `light_intensity_*` in
+`config/variables.cfg`. The idle timeout leaves the light alone. There is no fade on purpose: Klipper updates the pin too rarely
+for a smooth one.
 
 ## Filament and nozzle
 
