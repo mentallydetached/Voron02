@@ -61,6 +61,13 @@ back at 50 % while it's False, and Voron Print won't start a print until it's Tr
 `config/variables.cfg`. The idle timeout leaves the light alone. There is no fade on purpose: Klipper updates the pin too rarely
 for a smooth one.
 
+### Where it parks
+
+`PRINT_END` and `CANCEL_PRINT` park with `_PARK_VIEW`: the toolhead front right (`park_view_xy`) and the bed 10 mm below the top of the
+print (`park_view_lift_z`, rounded up to a whole mm, never closer than where the print ended). The camera is at the back at about
+nozzle height: parked at the back the toolhead covers the plate, at the front it is behind anything on the plate. The idle timeout
+doesn't move a toolhead parked there. `PARK` (back middle) is still used by filament changes.
+
 ## Filament and nozzle
 
 - `LOAD_FILAMENT MATERIAL=PETG` heats, loads and remembers; `SET_LOADED_MATERIAL MATERIAL=PETG` only remembers. Home Assistant shows
