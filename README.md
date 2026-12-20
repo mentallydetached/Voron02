@@ -56,7 +56,10 @@ light, and primes. Every parameter is optional:
 ### Chamber light
 
 100 % while printing (`PRINT_START`), 50 % after it (`PRINT_END`, `CANCEL_PRINT`), off once the plate is cleared (`PLATE_CLEAN`).
-On the printer's screen, "Plate is clear" is the first menu entry while the plate isn't cleared: press the knob twice.
+Only two things clear the plate: Home Assistant's "Plate cleared" button and one press of the knob (it does nothing during a
+print). `PRINT_START` refuses before homing or heating while the plate isn't cleared (`_PLATE_GATE`), whoever starts the print.
+Until then nothing homes either (`_HOME_GATE` in `[homing_override]`), and the motors are off after every print (`PRINT_END`,
+`CANCEL_PRINT`, a print error), so nothing moves: Fluidd, Home Assistant's Home / Jog / Go to buttons and the screen all refuse.
 The plate's state is the saved variable `plate_clean` (False from `PRINT_START` until `PLATE_CLEAN`); after a restart the light comes
 back at 50 % while it's False, and Voron Print won't start a print until it's True. Levels are `light_intensity_*` in
 `config/variables.cfg`. The idle timeout leaves the light alone. There is no fade on purpose: Klipper updates the pin too rarely
