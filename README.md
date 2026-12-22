@@ -12,6 +12,7 @@ Software, all from KIAUH: Klipper, Moonraker, Fluidd, Crowsnest, G-Code Shell Co
 
 - **Material settings belong to the printer**, in `config/materials.cfg`, not in the slicer. One line per material.
 - Never write `#` inside a macro, not even in quotes: Klipper cuts the line there and stops at the next start.
+- Try a macro change first with `scripts/klipper_sim.py`: it replays g-code through Klipper with this config, offline.
 - A change needs a Klipper `RESTART`: only while idle and with someone nearby, then check it comes back ready.
 - `slicer_profiles/` is read for every job by the home server, so a change there works at once, without a restart.
 - `~/printer_data/saved_variables.cfg` is Klipper's own memory (nozzle, filament, tuning). Don't edit it by hand.
@@ -71,6 +72,12 @@ for a smooth one.
 print (`park_view_lift_z`, rounded up to a whole mm, never closer than where the print ended). The camera is at the back at about
 nozzle height: parked at the back the toolhead covers the plate, at the front it is behind anything on the plate. The idle timeout
 doesn't move a toolhead parked there. `PARK` (back middle) is still used by filament changes.
+
+### Pause and resume
+
+`PAUSE` parks there too, so a hot nozzle never waits on the part. The nozzle drops to 150 °C after 10 minutes and goes off after an
+hour; bed and motors stay on, so the part holds and nothing is lost, until the bed goes off after 8 hours. `RESUME` heats back up to
+the print's own temperatures, returns above the spot, goes down and carries on.
 
 ## Filament and nozzle
 
