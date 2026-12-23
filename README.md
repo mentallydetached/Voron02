@@ -52,6 +52,11 @@ light, and primes. Every parameter is optional:
 - `HEATSOAK_CHAMBER` ends at the target, or once the chamber has settled above `chamber_min`, or after 30 minutes. With a 105 °C bed
   this printer levels off near 42 °C, so ABS and ASA normally start on "settled".
 - The carbon filter runs for ABS and ASA, and 10 minutes after them.
+- Homing: X and Y stop where StallGuard feels the end of the axis, so each first moves 10 mm away and stands still for 2 s, and both
+  are homed twice, the second time from the middle. Without that, prints landed 2 to 7 mm apart (measured on camera pictures).
+- PLA soaks 3 minutes: the bed still rises about 0.03 mm in the minute after its sensor says 60 °C.
+- The nozzle heats over the prime line's corner, and the prime line never stands still, so less plastic burns on to the nozzle. There is
+  no brush: a nozzle with plastic on it has to be wiped by hand (hot), or it drags the first layer off.
 - `macros/helpers/slicer_guard.cfg` caps `M204` at the printer's limit, which Klipper itself doesn't.
 
 ### Chamber light
