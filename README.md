@@ -108,3 +108,5 @@ the print's own temperatures, returns above the spot, goes down and carries on.
 - `/etc/systemd/system/wifi-powersave-off.service` runs `iwconfig wlan0 power off` at boot. Without it Home Assistant keeps losing the
   printer. Re-create it after reinstalling the OS.
 - The camera stream is Spyglass (`spyglass.conf`, port 8080); the web interface keeps its own webcam list.
+  `scripts/spyglass-exposure.patch` (applied in `~/spyglass` with `git apply`, then `sudo systemctl restart spyglass`) adds `?action=snapshot&exposure=0.25`:
+  one picture with that much of the usual exposure, to measure first layer lines in white plastic.

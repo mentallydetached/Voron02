@@ -1,0 +1,86 @@
+diff --git a/spyglass/cli.py b/spyglass/cli.py
+index cb996c2..75de282 100644
+--- a/spyglass/cli.py
++++ b/spyglass/cli.py
+@@ -54,7 +54,7 @@ def main(args=None):
+     picam2.start_recording(MJPEGEncoder(), FileOutput(output))
+ 
+     try:
+-        run_server(bind_address, port, output, stream_url, snapshot_url)
++        run_server(bind_address, port, output, stream_url, snapshot_url, picam2)
+     finally:
+         picam2.stop_recording()
+ 
+diff --git a/spyglass/server.py b/spyglass/server.py
+index f5f24c8..15f1c71 100755
+--- a/spyglass/server.py
++++ b/spyglass/server.py
+@@ -2,7 +2,7 @@ import io
+ import logging
+ import socketserver
+ from http import server
+-from threading import Condition
++from threading import Condition, Lock
+ from urllib.parse import urlparse, parse_qsl
+ from . import logger
+ 
+@@ -23,7 +23,35 @@ class StreamingServer(socketserver.ThreadingMixIn, server.HTTPServer):
+     daemon_threads = True
+ 
+ 
+-def run_server(bind_address, port, output, stream_url='/stream', snapshot_url='/snapshot'):
++def exposed(picam2, output, want):
++    """A frame with an exposure of its own, and which: "0.25" = that much of what the camera uses now, "1500,1.12" = microseconds
++    and gain, as an earlier one said. Then the camera goes back to choosing for itself."""
++    try:
++        if ',' in want:
++            us, gain = want.split(',')
++            us, gain = int(us), float(gain)
++        else:
++            now = picam2.capture_metadata()
++            total = now['ExposureTime'] * now['AnalogueGain'] * min(max(float(want), 0.02), 1.0)
++            us = int(min(max(total / 1.13, 100), 60000))
++            gain = round(min(max(total / us, 1.13), 16.0), 3)
++        picam2.set_controls({'AeEnable': False, 'ExposureTime': us, 'AnalogueGain': gain})
++        for _ in range(25):
++            now = picam2.capture_metadata()
++            if abs(now['ExposureTime'] - us) <= 0.03 * us + 30 and abs(now['AnalogueGain'] - gain) <= 0.05 * gain:
++                break
++        for _ in range(3):                    # the encoder is a frame or two behind
++            with output.condition:
++                output.condition.wait(2)
++                frame = output.frame
++        return frame, '%d,%.3f' % (us, gain)
++    finally:
++        picam2.set_controls({'AeEnable': True, 'ExposureTime': 0, 'AnalogueGain': 0.0})
++
++
++def run_server(bind_address, port, output, stream_url='/stream', snapshot_url='/snapshot', picam2=None):
++    one_at_a_time = Lock()
++
+     class StreamingHandler(server.BaseHTTPRequestHandler):        
+         def do_GET(self):
+             if self.check_urls_match(stream_url, self.path):
+@@ -53,6 +81,22 @@ def run_server(bind_address, port, output, stream_url='/stream', snapshot_url='/
+                 logging.warning('Removed streaming client %s: %s', self.client_address, str(e))
+ 
+         def send_snapshot(self):
++            want = dict(parse_qsl(urlparse(self.path).query)).get('exposure')
++            if want and picam2 is not None:
++                try:
++                    with one_at_a_time:
++                        frame, used = exposed(picam2, output, want)
++                except Exception as e:
++                    logging.warning('Exposure %s: %s', want, str(e))
++                    self.send_error(400)
++                    return
++                self.send_response(200)
++                self.send_default_headers()
++                self.send_header('X-Exposure', used)
++                self.send_jpeg_content_headers(frame)
++                self.end_headers()
++                self.wfile.write(frame)
++                return
+             try:
+                 self.send_response(200)
+                 self.send_default_headers()
