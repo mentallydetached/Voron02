@@ -13,7 +13,7 @@ Software, all from KIAUH: Klipper, Moonraker, Fluidd, Crowsnest, G-Code Shell Co
 - **Material settings belong to the printer**, in `config/materials.cfg`, not in the slicer. One line per material.
 - Never write `#` inside a macro, not even in quotes: Klipper cuts the line there and stops at the next start.
 - Try a macro change first with `scripts/klipper_sim.py`: it replays g-code through Klipper with this config, offline.
-- A change needs a Klipper `RESTART`: only while idle and with someone nearby, then check it comes back ready.
+- A change needs a Klipper `RESTART`: only while idle, then check it comes back ready.
 - `slicer_profiles/` is read for every job by the home server, so a change there works at once, without a restart.
 - `~/printer_data/saved_variables.cfg` is Klipper's own memory (nozzle, filament, tuning). Don't edit it by hand.
 
@@ -54,9 +54,10 @@ light, and primes. Every parameter is optional:
 - The carbon filter runs for ABS and ASA, and 10 minutes after them.
 - Homing: X and Y stop where StallGuard feels the end of the axis, so each first moves 10 mm away and stands still for 2 s, and both
   are homed twice, the second time from the middle. Without that, prints landed 2 to 7 mm apart (measured on camera pictures).
-- PLA soaks 3 minutes: the bed still rises about 0.03 mm in the minute after its sensor says 60 °C.
-- The nozzle heats over the prime line's corner, and the prime line never stands still, so less plastic burns on to the nozzle. There is
-  no brush: a nozzle with plastic on it has to be wiped by hand (hot), or it drags the first layer off.
+- PLA soaks 3 minutes: the bed still rises about 0.03 mm in the minute after its sensor says 60 °C. One minute when the bed is still
+  warm from the last print.
+- The nozzle heats over the prime line's corner, and the prime line never stands still, so less plastic burns on to the nozzle. With
+  TPU it pushes slower. There is no brush: a nozzle with plastic on it has to be wiped by hand (hot), or it drags the first layer off.
 - `macros/helpers/slicer_guard.cfg` caps `M204` at the printer's limit, which Klipper itself doesn't.
 
 ### Chamber light
@@ -82,15 +83,20 @@ doesn't move a toolhead parked there. `PARK` (back middle) is still used by fila
 
 `PAUSE` parks there too, so a hot nozzle never waits on the part. The nozzle drops to 150 °C after 10 minutes and goes off after an
 hour; bed and motors stay on, so the part holds and nothing is lost, until the bed goes off after 8 hours. `RESUME` heats back up to
-the print's own temperatures, returns above the spot, goes down and carries on.
+the print's own temperatures, pulls the filament back a little more so that less drips on the part, returns above the spot, goes down
+and carries on.
 
 ## Filament and nozzle
 
 - `LOAD_FILAMENT MATERIAL=PETG` heats, loads and remembers; `SET_LOADED_MATERIAL MATERIAL=PETG` only remembers. Home Assistant shows
   and sets the same value.
-- After a nozzle swap press `NOZZLE_0_4` or `NOZZLE_0_6` (or `SET_NOZZLE SIZE=0.5`), then check the first layer.
-- `SAVE_TUNING MATERIAL=PLA PA=0.034` keeps a pressure advance for this nozzle and material (`RETRACT_LENGTH=` too).
+- The extruder doesn't turn below 170 °C (`min_extrude_temp`). TPU is loaded and pushed slowly: it buckles otherwise.
+- After a nozzle swap press `NOZZLE_0_4` or `NOZZLE_0_6` (or `SET_NOZZLE SIZE=0.5`). The next print from Voron Print measures the first layer
+  height with the camera and keeps it; with another slicer, check the first layer.
+- `SAVE_TUNING MATERIAL=PLA PA=0.034` keeps a pressure advance for this nozzle and material (`RETRACT_LENGTH=` too); Voron Print's
+  Corner test does the same with one tap.
   `SAVE_TUNING Z_ADJUST=-0.05`, or `Z_TUNE_SAVE` after baby-stepping, keeps a first-layer correction for the nozzle.
+- Bed screws: `BED_LEVEL_START` goes from screw to screw for a Post-it under the cold nozzle. It keeps the saved height.
 - What wins: `SAVE_TUNING`, then `nozzle_overrides`, then the base line in `config/materials.cfg` (for 0.4 mm).
 - Not tuned on this printer yet: TPU, ASA (copied from ABS), and PLA and ABS on the 0.6 mm nozzle (same numbers as 0.4).
 

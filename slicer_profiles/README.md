@@ -16,6 +16,8 @@ SimplyPrint's PrusaSlicer engine.
 | Overhangs, worst to mildest, mm/s | 10 / 30 / 50 | 10 / 30 / 50 | 10 / 30 / 50 | 20 / 40 / 60 |
 | Support gap beside the part, mm | 0.35 | 0.8 | 75 % of a line | as the material |
 
+- **Voron Print prints faster than the table where nobody sees it** (inner walls, infill, travel, small loops inside a wall) and draws the
+  bottom edge in a little where that is safe, without changing these files.
 - **Overhang and bridge speeds are Bambu Studio's.** They cost almost no time, because few lines are overhangs.
 - **The gap below a part is decided by the auto-slicer**: one layer for PLA, at least 0.2 mm for the others. The number in these files only
   counts in other slicers. Tree supports always leave whole layers, so 0.25 mm with 0.12 mm layers really became 0.36 mm or more.
