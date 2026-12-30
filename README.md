@@ -109,4 +109,5 @@ the print's own temperatures, returns above the spot, goes down and carries on.
   printer. Re-create it after reinstalling the OS.
 - The camera stream is Spyglass (`spyglass.conf`, port 8080); the web interface keeps its own webcam list.
   `scripts/spyglass-exposure.patch` (applied in `~/spyglass` with `git apply`, then `sudo systemctl restart spyglass`) adds `?action=snapshot&exposure=0.25`:
-  one picture with that much of the usual exposure, to measure first layer lines in white plastic.
+  one picture with that much of the usual exposure, to measure first layer lines in white plastic. It comes straight from the sensor (six
+  frames averaged, 0.8 MB): the stream's own pictures are 80 kB each and have lost all fine detail.
