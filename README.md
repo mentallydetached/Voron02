@@ -53,7 +53,9 @@ light, and primes. Every parameter is optional:
   this printer levels off near 42 °C, so ABS and ASA normally start on "settled".
 - The carbon filter runs for ABS and ASA, and 10 minutes after them.
 - Homing: X and Y stop where StallGuard feels the end of the axis, so each first moves 10 mm away and stands still for 2 s, and both
-  are homed twice, the second time from the middle. Without that, prints landed 2 to 7 mm apart (measured on camera pictures).
+  are homed twice, the second time from the far corner. Without that, prints landed 2 to 7 mm apart (measured on camera pictures).
+  How long the second one takes tells whether the head got to the end: if it was held back on the way, it homes again, and after
+  three times the print stops before anything is printed (2026-12-30: a print came out 28 mm off).
 - PLA soaks 3 minutes: the bed still rises about 0.03 mm in the minute after its sensor says 60 °C. One minute when the bed is still
   warm from the last print.
 - The nozzle heats over the prime line's corner, and the prime line never stands still, so less plastic burns on to the nozzle. With
