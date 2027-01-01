@@ -4,8 +4,9 @@ PrusaSlicer 2.9 profiles, one per nozzle and material, based on the Ellis "Decor
 server) fetches them from the printer for every job, so a change here works for the next print. They also load in PrusaSlicer and
 SimplyPrint's PrusaSlicer engine.
 
-**Edit the 0.4 mm files, then run `python3 make_nozzle_profiles.py` on the Pi and commit both.** The 0.6 mm files are generated;
-`--check` says whether they are out of date. Only nozzle-dependent settings differ: widths, layer heights, ironing spacing.
+**Edit the 0.4 mm files, then run `python3 make_nozzle_profiles.py` on the Pi and commit both.** The 0.25 and 0.6 mm files are generated;
+`--check` says whether they are out of date. Only nozzle-dependent settings differ: widths, layer heights, ironing spacing, and the 0.25 mm
+one's flow cap: PLA 3, PETG 2, ABS and ASA 1.7, TPU 1 mm³/s (Prusa's for that nozzle, TPU a guess).
 
 | 0.4 mm files | PLA | ABS, ASA, PETG | TPU | Fast (PLA, ABS, ASA, PETG) |
 |---|---|---|---|---|
@@ -26,4 +27,5 @@ SimplyPrint's PrusaSlicer engine.
 - Retraction is the slicer's: 0.5 mm, 0.2 mm Z-hop (Fast: 0.4 and 0.08).
 - The flow cap is what the hotend melts, so a bigger nozzle doesn't raise it without a flow test.
 - Percentages and SuperSlicer-only values (`monotonicgapfill`, `cost` seams) break PrusaSlicer: use mm and its own names.
-- Not tuned on this printer: the flow of PLA, PETG, ASA and TPU, and all Fast and 0.6 mm files except as starting points.
+- Not tuned on this printer: the flow of PLA, PETG, ASA and TPU, and all Fast, 0.25 and 0.6 mm files except as starting points.
+- Small Revo nozzle: 0.25 mm (yellow sock). E3D makes no 0.2 mm one.

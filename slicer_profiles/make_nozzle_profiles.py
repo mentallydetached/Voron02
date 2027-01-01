@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the profiles for other nozzle sizes from the 0.4 mm ones.
 
-    python3 make_nozzle_profiles.py          # writes every ..._0.6mm_<MATERIAL>.ini next to its 0.4 mm file
+    python3 make_nozzle_profiles.py          # writes every ..._0.25mm_ and ..._0.6mm_<MATERIAL>.ini next to its 0.4 mm file
     python3 make_nozzle_profiles.py --check  # exit 1 if a generated file is out of date
 
 The 0.4 mm files stay the ones to edit (temperatures, speeds, flow caps, retraction, supports). Each
@@ -25,9 +25,22 @@ PATTERN = re.compile(r"^Voron02_Ellis_Decorative_11mm3_0\.4mm_([A-Z0-9_]+)\.ini$
 # Per nozzle: the value of each nozzle-dependent setting. Line widths keep the 0.4 mm file's ratios to the
 # nozzle (115% normal, 125% first layer, 140% solid infill, 100% top surface). Layer heights follow Bambu
 # Lab's 0.6 mm profiles: 0.30 standard (the auto-slicer passes its own layer height on every slice),
-# 0.30 first layer, 0.12 to 0.45 adaptive range (75% of the nozzle). The flow caps are not changed: they
-# are what the hotend melts, not what the nozzle passes.
+# 0.30 first layer, 0.12 to 0.45 adaptive range (75% of the nozzle). The 0.6 mm flow caps are not changed: they
+# are what the hotend melts, not what the nozzle passes. The 0.25 mm one (E3D's small Revo, yellow sock; there is no
+# 0.2 mm one) passes less than the hotend melts: NOZZLE_CAPS. Its first layer is Prusa's for that nozzle.
 NOZZLES = {
+    "0.25": {
+        "nozzle_diameter": "0.25",
+        "extrusion_width": "0.29",
+        "first_layer_extrusion_width": "0.32",
+        "solid_infill_extrusion_width": "0.35",
+        "top_infill_extrusion_width": "0.25",
+        "layer_height": "0.12",
+        "first_layer_height": "0.2",
+        "max_layer_height": "0.18",
+        "min_layer_height": "0.05",
+        "ironing_spacing": "0.06",
+    },
     "0.6": {
         "nozzle_diameter": "0.6",
         "extrusion_width": "0.69",
@@ -51,9 +64,18 @@ NOZZLE_MINIMUMS = {
     "0.6": {"elefant_foot_compensation": 0.3},
 }
 
+# Per nozzle: mm3/s at most, by material. 0.25 mm: what Prusa's profiles that come with PrusaSlicer 2.9 give that nozzle
+# (Bambu's for its 0.2 mm one: 2 for PLA). TPU: a guess, a third of what it gets through 0.4 mm. Not tried here yet (2026-12-31).
+NOZZLE_CAPS = {
+    "0.25": {"PLA": 3, "PETG": 2, "ABS": 1.7, "ASA": 1.7, "TPU": 1},
+}
 
-def derive(text: str, nozzle: str) -> str:
-    values = NOZZLES[nozzle]
+
+def derive(text: str, nozzle: str, material: str = "") -> str:
+    values = dict(NOZZLES[nozzle])
+    cap = NOZZLE_CAPS.get(nozzle, {}).get(material.split("_")[0])
+    if cap:
+        values["max_volumetric_speed"] = f"{cap:g}"
     lines = text.split("\n")
     seen = set()
     for i, line in enumerate(lines):
@@ -89,7 +111,7 @@ def main() -> int:
         text = src.read_text()
         for nozzle in NOZZLES:
             dst = src.with_name(src.name.replace(f"_{SOURCE}mm_", f"_{nozzle}mm_"))
-            new = derive(text, nozzle)
+            new = derive(text, nozzle, m[1])
             if dst.exists() and dst.read_text() == new:
                 continue
             stale.append(dst.name)
