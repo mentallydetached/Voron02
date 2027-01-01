@@ -9,7 +9,7 @@ generated file is its 0.4 mm file with only the settings below changed: the ones
 nozzle's size. Run this again after changing a 0.4 mm file, and commit both.
 
 The auto-slicer (Voron Print) fetches the file for the nozzle the printer was told about with
-SET_NOZZLE (the NOZZLE_0_4 / NOZZLE_0_6 buttons); the profile's start G-code sends NOZZLE= to
+SET_NOZZLE (the NOZZLE_04, NOZZLE_06, NOZZLE_HF06 buttons); the profile's start G-code sends NOZZLE= to
 PRINT_START, which then uses that nozzle's pressure advance, retraction and Z offset (SAVE_TUNING).
 """
 from __future__ import annotations

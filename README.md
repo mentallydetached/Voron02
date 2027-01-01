@@ -93,7 +93,7 @@ and carries on.
 - `LOAD_FILAMENT MATERIAL=PETG` heats, loads and remembers; `SET_LOADED_MATERIAL MATERIAL=PETG` only remembers. Home Assistant shows
   and sets the same value.
 - The extruder doesn't turn below 170 °C (`min_extrude_temp`). TPU is loaded and pushed slowly: it buckles otherwise.
-- After a nozzle swap press `NOZZLE_0_4` or `NOZZLE_0_6` (or `SET_NOZZLE SIZE=0.5`). The next print from Voron Print measures the first layer
+- After a nozzle swap press `NOZZLE_04` or `NOZZLE_06`, for a Revo High Flow one `NOZZLE_HF06` (or `SET_NOZZLE SIZE=0.5`, `FLOW=HF`). The next print from Voron Print measures the first layer
   height with the camera and keeps it; with another slicer, check the first layer.
 - `SAVE_TUNING MATERIAL=PLA PA=0.034` keeps a pressure advance for this nozzle and material (`RETRACT_LENGTH=` too); Voron Print's
   Corner test does the same with one tap.
