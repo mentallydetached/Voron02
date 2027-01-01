@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the profiles for other nozzle sizes from the 0.4 mm ones.
 
-    python3 make_nozzle_profiles.py          # writes every ..._0.25mm_ and ..._0.6mm_<MATERIAL>.ini next to its 0.4 mm file
+    python3 make_nozzle_profiles.py          # writes every ..._0.6mm_, 0.4HF, 0.6HF and 0.8HF next to its 0.4 mm file
     python3 make_nozzle_profiles.py --check  # exit 1 if a generated file is out of date
 
 The 0.4 mm files stay the ones to edit (temperatures, speeds, flow caps, retraction, supports). Each
@@ -25,33 +25,38 @@ PATTERN = re.compile(r"^Voron02_Ellis_Decorative_11mm3_0\.4mm_([A-Z0-9_]+)\.ini$
 # Per nozzle: the value of each nozzle-dependent setting. Line widths keep the 0.4 mm file's ratios to the
 # nozzle (115% normal, 125% first layer, 140% solid infill, 100% top surface). Layer heights follow Bambu
 # Lab's 0.6 mm profiles: 0.30 standard (the auto-slicer passes its own layer height on every slice),
-# 0.30 first layer, 0.12 to 0.45 adaptive range (75% of the nozzle). The 0.6 mm flow caps are not changed: they
-# are what the hotend melts, not what the nozzle passes. The 0.25 mm one (E3D's small Revo, yellow sock; there is no
-# 0.2 mm one) passes less than the hotend melts: NOZZLE_CAPS. Its first layer is Prusa's for that nozzle.
+# 0.30 first layer, 0.12 to 0.45 adaptive range (75% of the nozzle). The walls are as thick in mm as the 0.4 mm
+# nozzle's three, never thinner: two from 0.6 mm on. HF = E3D's Revo High Flow nozzle of that size: only its flow cap
+# differs (NOZZLE_FLOW). A bigger standard nozzle keeps the 0.4's cap: that is what the hotend melts.
+SIX = {
+    "nozzle_diameter": "0.6",
+    "extrusion_width": "0.69",
+    "first_layer_extrusion_width": "0.75",
+    "solid_infill_extrusion_width": "0.84",
+    "top_infill_extrusion_width": "0.6",
+    "layer_height": "0.3",
+    "first_layer_height": "0.3",
+    "max_layer_height": "0.45",
+    "min_layer_height": "0.12",
+    "ironing_spacing": "0.15",
+    "perimeters": "2",
+}
 NOZZLES = {
-    "0.25": {
-        "nozzle_diameter": "0.25",
-        "extrusion_width": "0.29",
-        "first_layer_extrusion_width": "0.32",
-        "solid_infill_extrusion_width": "0.35",
-        "top_infill_extrusion_width": "0.25",
-        "layer_height": "0.12",
-        "first_layer_height": "0.2",
-        "max_layer_height": "0.18",
-        "min_layer_height": "0.05",
-        "ironing_spacing": "0.06",
-    },
-    "0.6": {
-        "nozzle_diameter": "0.6",
-        "extrusion_width": "0.69",
-        "first_layer_extrusion_width": "0.75",
-        "solid_infill_extrusion_width": "0.84",
-        "top_infill_extrusion_width": "0.6",
-        "layer_height": "0.3",
+    "0.4HF": {},
+    "0.6": SIX,
+    "0.6HF": SIX,
+    "0.8HF": {
+        "nozzle_diameter": "0.8",
+        "extrusion_width": "0.92",
+        "first_layer_extrusion_width": "1",
+        "solid_infill_extrusion_width": "1.12",
+        "top_infill_extrusion_width": "0.8",
+        "layer_height": "0.4",
         "first_layer_height": "0.3",
-        "max_layer_height": "0.45",
-        "min_layer_height": "0.12",
-        "ironing_spacing": "0.15",
+        "max_layer_height": "0.6",
+        "min_layer_height": "0.16",
+        "ironing_spacing": "0.2",
+        "perimeters": "2",
     },
 }
 
@@ -62,20 +67,27 @@ NOZZLES = {
 # lift the 0.4 mm nozzle needed). ABS and ASA keep their 0.5.
 NOZZLE_MINIMUMS = {
     "0.6": {"elefant_foot_compensation": 0.3},
+    "0.6HF": {"elefant_foot_compensation": 0.3},
+    "0.8HF": {"elefant_foot_compensation": 0.3},
 }
 
-# Per nozzle: mm3/s at most, by material. 0.25 mm: what Prusa's profiles that come with PrusaSlicer 2.9 give that nozzle
-# (Bambu's for its 0.2 mm one: 2 for PLA). TPU: a guess, a third of what it gets through 0.4 mm. Not tried here yet (2026-12-31).
-NOZZLE_CAPS = {
-    "0.25": {"PLA": 3, "PETG": 2, "ABS": 1.7, "ASA": 1.7, "TPU": 1},
+# How much more a High Flow nozzle melts than the standard 0.4 mm one, by E3D's own numbers for both (mm3/s, 60 W HeaterCore:
+# PLA 16, 22, 28 against 13; PETG 27, 31, 38 against 17; ASA 26, 29, 34 against 15). Our caps grow by as much: PLA 11 becomes 13.5,
+# 18.6 and 23.7. TPU stays: it is the extruder that can't push it. Not tried yet (2027-01-01): a flow test after the first swap.
+NOZZLE_FLOW = {
+    "PLA": {"0.4HF": 16 / 13, "0.6HF": 22 / 13, "0.8HF": 28 / 13},
+    "PETG": {"0.4HF": 27 / 17, "0.6HF": 31 / 17, "0.8HF": 38 / 17},
+    "ASA": {"0.4HF": 26 / 15, "0.6HF": 29 / 15, "0.8HF": 34 / 15},
 }
+NOZZLE_FLOW["ABS"] = NOZZLE_FLOW["ASA"]
 
 
 def derive(text: str, nozzle: str, material: str = "") -> str:
     values = dict(NOZZLES[nozzle])
-    cap = NOZZLE_CAPS.get(nozzle, {}).get(material.split("_")[0])
-    if cap:
-        values["max_volumetric_speed"] = f"{cap:g}"
+    more = NOZZLE_FLOW.get(material.split("_")[0], {}).get(nozzle)
+    if more:
+        cap = float(re.search(r"^max_volumetric_speed = ([\d.]+)", text, re.M)[1])
+        values["max_volumetric_speed"] = f"{round(cap * more, 1):g}"
     lines = text.split("\n")
     seen = set()
     for i, line in enumerate(lines):
